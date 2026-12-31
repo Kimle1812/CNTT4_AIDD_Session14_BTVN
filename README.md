@@ -1,25 +1,58 @@
-# Quan ly tiem giat
+# Giặt Là Cô Ba
 
-Phan mem ghi don cho tiem Giat La Co Ba.
+Ứng dụng React và Node.js để nhận phiếu giặt, theo dõi trạng thái và xem doanh thu trong ngày. Dữ liệu được lưu trong SQLite.
 
-## Chay
+## Yêu cầu
 
-    npm install
-    npm run server
+- Node.js 22.13 trở lên
 
-Mo http://localhost:3000
+## Cài đặt và chạy
 
-## Chuc nang
+```powershell
+npm install
+npm run build
+npm start
+```
 
-- Nhap don: ten khach, so dien thoai, so kg, loai dich vu
-- Giam 10% cho don tu 10 kg
-- Trang thai: dang nhan -> dang giat -> da tra
-- Xuat file CSV doanh thu cuoi thang
+Mở <http://localhost:4310>. `npm start` chạy `server.js`, phục vụ giao diện đã build trong `dist/` và API. Hãy chạy lại `npm run build` sau khi sửa giao diện.
 
-## Du lieu
+- `PORT` đổi cổng Node.js; mặc định là `4310`.
+- `DB_PATH` đổi tệp SQLite; mặc định là `shop.db` trong thư mục dự án.
 
-Luu trong file data.json, muon xoa du lieu thi xoa file nay.
+### Chạy chế độ phát triển
 
-## Viec con lai
+Mở hai terminal. Terminal thứ nhất chạy API bằng `npm start` (mặc định cổng `4310`); terminal thứ hai chạy:
 
-- [ ] in phieu
+```powershell
+npm run dev
+```
+
+Mở <http://localhost:4311>. Vite phục vụ React và chuyển tiếp `/api` đến `localhost:4310`.
+
+## Chức năng
+
+- Tạo phiếu với tên khách, số điện thoại, dịch vụ và khối lượng.
+- Giá/kg: giặt 15.000đ, giặt sấy 20.000đ, giặt ủi 30.000đ.
+- Giảm 10% từ 5kg; phiếu gấp cộng thêm 30% sau giảm giá.
+- Phiếu gấp có hạn trả trong ngày và hiển thị nhãn **GẤP**; phiếu thường hẹn sau 2 ngày.
+- Theo dõi trạng thái mới nhận, đang giặt, chờ trả, đã trả hoặc đã huỷ; xem số phiếu và doanh thu đã trả trong ngày.
+- Không có chức năng xuất CSV.
+
+## API
+
+- `GET /api/orders?q=<từ-khoá>&status=<trạng-thái>`: lọc phiếu theo tên/số điện thoại và trạng thái.
+- `POST /api/orders`: nhận `customer`, `phone`, `service`, `weight` và `express` (`true`/`false`; bỏ trống mặc định `false`).
+- `POST /api/orders/:id/status`: chuyển trạng thái.
+- `GET /api/report?date=YYYY-MM-DD`: tổng hợp phiếu đã trả và doanh thu theo ngày.
+
+API giữ nguyên các đường dẫn và trường cũ; dữ liệu phiếu trả về có thêm `express` dạng boolean.
+
+## Dữ liệu và kiểm thử
+
+Khi mở một cơ sở dữ liệu cũ, ứng dụng thêm cột `express` với mặc định `false`; không tính lại giá hay xoá phiếu đã lưu. Sao lưu `shop.db` trước khi chạy phiên bản mới trên dữ liệu thật.
+
+Chạy kiểm thử API và migration:
+
+```powershell
+node --test test/orders-discount.test.js
+```
